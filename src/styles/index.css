@@ -1,0 +1,194 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/cormorant-garamond/wght.css';
+@import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+@import '@fontsource-variable/jost/wght.css';
+
+@theme {
+  /* Heritage: Cormorant Garamond for headlines and italic accents, Jost (a 1920s geometric sans) for UI text. */
+  --font-sans: 'Jost Variable', ui-sans-serif, 'Segoe UI', sans-serif;
+  --font-display: 'Cormorant Garamond Variable', 'Cormorant Garamond', Garamond, Georgia, serif;
+  --font-serif: 'Cormorant Garamond Variable', 'Cormorant Garamond', Garamond, Georgia, serif;
+
+  /* Old-money palette: hunter green, antique brass, oxblood and camel on ivory and parchment. */
+  --color-brand: #1F4D3A;
+  --color-brand-deep: #163A2C;
+  --color-navy: #14261E;
+  --color-orange: #7A2E2E;
+  --color-coral: #B08D57;
+  --color-teal: #1F4D3A;
+  --color-gold: #A9823A;
+  --color-gold-soft: #F3EAD3;
+  --color-sky: #EEF1EA;
+
+  --color-ink: #1C1F1A;
+  --color-ink-2: #3A3D34;
+  --color-muted: #6B6A5E;
+  --color-canvas: #F7F3EA;
+  --color-line: #E2D9C6;
+  --color-subtle: #EFE8DA;
+  --color-white: #FFFDF8;
+
+  --color-st-available: #2F6B3F;
+  --color-st-unavailable: #9B2C2C;
+  --color-st-meeting: #B07A1E;
+  --color-st-lunch: #A6582A;
+  --color-st-leave: #6B6F66;
+  --color-st-unconfirmed: #A39E90;
+
+  --radius-card: 14px;
+  --shadow-card: 0 1px 1px rgb(60 45 20 / 0.03), 0 6px 22px -10px rgb(60 45 20 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(60 45 20 / 0.04), 0 22px 44px -18px rgb(60 45 20 / 0.28);
+  --ease-apple: cubic-bezier(0.28, 0.11, 0.32, 1);
+}
+
+@property --mx { syntax: '<percentage>'; inherits: true; initial-value: 30%; }
+@property --my { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
+
+@keyframes ken-burns { from { transform: scale(1.02) translate3d(0, 0, 0); } to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); } }
+@keyframes orb-float { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(40px, -30px, 0) scale(1.15); } }
+@keyframes pulse-ring { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(2.6); opacity: 0; } }
+@keyframes aurora { 0% { transform: translate3d(-6%, -4%, 0) rotate(0deg) scale(1); } 50% { transform: translate3d(5%, 3%, 0) rotate(8deg) scale(1.08); } 100% { transform: translate3d(-3%, 5%, 0) rotate(-6deg) scale(1.02); } }
+@keyframes shimmer-border { to { --rim-angle: 360deg; } }
+@property --rim-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { @apply bg-canvas text-ink font-sans antialiased; font-size: 15px; line-height: 1.55; letter-spacing: 0.005em; text-rendering: optimizeLegibility; -moz-osx-font-smoothing: grayscale; }
+  h1, h2, h3 { @apply text-ink font-display; font-weight: 600; font-variant-numeric: lining-nums; letter-spacing: -0.01em; text-wrap: balance; }
+  h4 { @apply text-ink; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  .font-serif { font-synthesis: none; letter-spacing: -0.005em; font-weight: 500 !important; }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: rgb(169 130 58 / 0.28); }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+}
+
+@layer components {
+  .card { @apply rounded-[var(--radius-card)] border border-line bg-white; box-shadow: var(--shadow-card); }
+  .input {
+    @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[14px] text-ink placeholder:text-muted/70 transition
+      focus:border-brand focus:ring-4 focus:ring-brand/10 focus:outline-none disabled:bg-subtle;
+  }
+  .label { @apply mb-1.5 block text-[13px] font-medium text-ink-2; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-medium text-ink-2 transition hover:border-brand/40 hover:text-brand; }
+  .chip-active { @apply border-brand bg-brand text-canvas hover:text-canvas; }
+  .page-title { @apply font-display text-[34px] font-semibold leading-[1.05] tracking-[-0.01em] sm:text-[42px]; }
+  .section-title { @apply font-display text-[21px] font-semibold sm:text-[23px]; }
+  .eyebrow { @apply text-[11.5px] font-medium uppercase tracking-[0.28em] text-gold; }
+  .gold-rule { @apply block h-px w-14 bg-gold; }
+  .photo-hero { background-size: cover; background-position: center; }
+  .skeleton { @apply animate-pulse rounded-md bg-subtle; }
+
+  /* ── Liquid glass ─────────────────────────────────────────────────────────
+     Layers: a tinted frosted fill (backdrop blur + saturation), a specular light that follows
+     the pointer (--mx / --my, set by useLiquidPointer), and a gradient rim drawn by ::before
+     that is bright where light hits the top-left edge and fades towards the bottom-right.
+     .glass-sheen adds a light band that glides across on hover. */
+  .glass, .glass-clear, .glass-navy, .glass-panel, .glass-card { position: relative; isolation: isolate; }
+  .glass {
+    background:
+      radial-gradient(120% 140% at var(--mx) var(--my), rgb(255 255 255 / 0.55), transparent 45%),
+      linear-gradient(135deg, rgb(255 252 245 / 0.72), rgb(247 243 234 / 0.36));
+    -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(1.04);
+    backdrop-filter: blur(28px) saturate(200%) brightness(1.04);
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.9), inset 0 -8px 20px -12px rgb(255 255 255 / 0.5),
+      0 10px 34px -14px rgb(0 0 0 / 0.18), 0 1px 3px rgb(0 0 0 / 0.04);
+    transition: --mx 0.35s ease-out, --my 0.35s ease-out, box-shadow 0.3s;
+  }
+  .glass-clear {
+    background:
+      radial-gradient(120% 160% at var(--mx) var(--my), rgb(255 255 255 / 0.32), transparent 50%),
+      linear-gradient(135deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.05));
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.6), 0 10px 30px -10px rgb(0 0 0 / 0.4);
+    transition: --mx 0.35s ease-out, --my 0.35s ease-out;
+  }
+  .glass-navy {
+    background:
+      radial-gradient(120% 160% at var(--mx) var(--my), rgb(255 255 255 / 0.28), transparent 50%),
+      linear-gradient(160deg, rgb(43 99 75 / 0.97), rgb(22 58 44 / 0.97));
+    -webkit-backdrop-filter: blur(14px) saturate(170%);
+    backdrop-filter: blur(14px) saturate(170%);
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.4), inset 0 -6px 14px -8px rgb(0 0 0 / 0.35),
+      0 8px 22px -10px rgb(22 58 44 / 0.6);
+    transition: --mx 0.35s ease-out, --my 0.35s ease-out, filter 0.2s, transform 0.2s;
+  }
+  .glass-panel {
+    background:
+      radial-gradient(120% 140% at var(--mx) var(--my), rgb(255 255 255 / 0.16), transparent 50%),
+      linear-gradient(150deg, rgb(20 38 30 / 0.5), rgb(20 38 30 / 0.18));
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.35), 0 24px 60px -24px rgb(0 0 0 / 0.6);
+    transition: --mx 0.4s ease-out, --my 0.4s ease-out;
+  }
+  /* Opaque-enough glass for menus, dialogs and floating panels over app content. */
+  .glass-card {
+    background:
+      radial-gradient(120% 120% at var(--mx) var(--my), rgb(255 255 255 / 0.7), transparent 55%),
+      linear-gradient(160deg, rgb(255 253 248 / 0.92), rgb(247 243 234 / 0.84));
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.95), 0 24px 60px -24px rgb(0 0 0 / 0.25), 0 2px 8px -2px rgb(0 0 0 / 0.05);
+  }
+  /* Specular rim */
+  .glass::before, .glass-clear::before, .glass-navy::before, .glass-panel::before, .glass-card::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: linear-gradient(140deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.25) 30%, rgb(255 255 255 / 0.06) 55%, rgb(255 255 255 / 0.45));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  .glass-card::before { background: linear-gradient(140deg, rgb(255 255 255 / 1), rgb(226 217 198 / 0.95) 40%, rgb(226 217 198 / 0.75)); }
+  /* Brass glint travelling round the rim of primary glass buttons */
+  .glass-navy:hover::before {
+    background: conic-gradient(from var(--rim-angle), rgb(255 255 255 / 0.15), rgb(216 188 122 / 0.95) 12%, rgb(255 255 255 / 0.7) 18%, rgb(255 255 255 / 0.08) 30%, rgb(255 255 255 / 0.15));
+    animation: shimmer-border 2.4s linear infinite;
+  }
+  .glass-navy::before { background: linear-gradient(140deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08) 40%, rgb(255 255 255 / 0.04) 60%, rgb(255 255 255 / 0.3)); }
+
+  .glass-sheen { position: relative; overflow: hidden; isolation: isolate; }
+  .glass-sheen::after {
+    content: ''; position: absolute; inset: -40% auto -40% -60%; width: 45%; z-index: 1; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.4), transparent);
+    transform: translateX(0) skewX(-18deg); transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .glass-sheen:hover::after, .glass-sheen:focus-visible::after { transform: translateX(420%) skewX(-18deg); }
+
+  /* Slow green/brass aurora behind the app canvas — painted on its own GPU layer. */
+  .aurora { position: fixed; inset: -20%; z-index: -1; pointer-events: none; opacity: 0.35;
+    background: radial-gradient(40% 35% at 20% 15%, rgb(31 77 58 / 0.14), transparent 70%),
+                radial-gradient(35% 30% at 85% 10%, rgb(169 130 58 / 0.16), transparent 70%),
+                radial-gradient(45% 40% at 70% 90%, rgb(122 46 46 / 0.07), transparent 70%);
+    animation: aurora 38s ease-in-out infinite alternate; will-change: transform; }
+
+  /* Reading progress line under the header */
+  .scroll-progress { position: fixed; left: 0; right: 0; top: 0; height: 2px; z-index: 60; transform-origin: 0 50%;
+    background: linear-gradient(90deg, #1F4D3A, #A9823A 60%, #D8BC7A); box-shadow: 0 0 10px rgb(169 130 58 / 0.45); }
+
+  /* Lift on hover for interactive cards */
+  .lift { transition: transform 0.6s var(--ease-apple), box-shadow 0.6s var(--ease-apple); }
+  .lift:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); }
+
+  /* Slow drift on hero photos */
+  .ken-burns { animation: ken-burns 28s ease-in-out infinite alternate; transform-origin: 60% 50%; will-change: transform; }
+
+  /* Soft floating light orbs behind glass on photo heroes */
+  .orb { position: absolute; border-radius: 9999px; filter: blur(40px); opacity: 0.55; pointer-events: none; animation: orb-float 16s ease-in-out infinite alternate; }
+
+  /* Live dot pulse */
+  .pulse-ring { position: relative; }
+  .pulse-ring::after { content: ''; position: absolute; inset: 0; border-radius: 9999px; background: currentColor; animation: pulse-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  header, footer, nav, .no-print { display: none !important; }
+  body { background: white; }
+  .card { box-shadow: none; }
+}
